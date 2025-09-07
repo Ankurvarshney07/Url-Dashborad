@@ -1,0 +1,458 @@
+{% comment %} <!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Monitor Dashboard</title>
+    <!-- Tailwind CSS via CDN for development -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .status-up {
+            background-color: #10B981; /* Green-500 */
+        }
+        .status-down {
+            background-color: #EF4444; /* Red-500 */
+        }
+        .status-unknown {
+            background-color: #6B7280; /* Gray-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-6">
+    <div class="container mx-auto p-8 bg-gray-800 shadow-2xl rounded-2xl border border-gray-700">
+        <h1 class="text-4xl font-extrabold text-white text-center mb-8 tracking-tight">
+            URL Health Monitor
+        </h1>
+        
+        <div id="status-container" class="overflow-hidden shadow-lg rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Alias
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            URL
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Status Code
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Response Time
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Last Checked
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="status-table-body" class="bg-gray-800 divide-y divide-gray-700">
+                    <!-- Status rows will be injected here by JavaScript -->
+                    <tr class="h-20"><td colspan="5" class="text-center text-gray-400 p-4">Loading status data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Our frontend JavaScript -->
+    <script src="{% static 'js/monitor.js' %}"></script>
+</body>
+</html> {% endcomment %}
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} <!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced URL Monitor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .status-up {
+            background-color: #10B981; /* Green-500 */
+        }
+        .status-down {
+            background-color: #EF4444; /* Red-500 */
+        }
+        .status-unknown {
+            background-color: #6B7280; /* Gray-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+    <div class="container mx-auto p-8 bg-gray-800 shadow-2xl rounded-2xl border border-gray-700">
+        <h1 class="text-4xl font-extrabold text-white text-center mb-8 tracking-tight">
+            Advanced URL Monitor
+        </h1>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-8">
+            <!-- Sitemap Crawler Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Sitemap Discovery</h2>
+                <form id="sitemap-form" class="flex flex-col space-y-4">
+                    <input type="url" id="sitemap-url-input" placeholder="e.g., https://example.com/sitemap.xml" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Crawl Sitemap & Add URLs
+                    </button>
+                </form>
+                <p id="sitemap-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+
+            <!-- Polling Interval Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Polling Interval</h2>
+                <form id="interval-form" class="flex flex-col space-y-4">
+                    <input type="number" id="interval-input" value="{{ poll_interval }}" min="5" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Set Interval (seconds)
+                    </button>
+                </form>
+                <p id="interval-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+        </div>
+
+        <div id="status-container" class="overflow-hidden shadow-lg rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Alias
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            URL
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Status Code
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Response Time
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Last Checked
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="status-table-body" class="bg-gray-800 divide-y divide-gray-700">
+                    <!-- Status rows will be injected here by JavaScript -->
+                    <tr class="h-20"><td colspan="5" class="text-center text-gray-400 p-4">Loading status data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div id="pagination-controls" class="mt-4 flex justify-between items-center text-sm text-white">
+            <button id="prev-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+            </button>
+            <span id="page-info">Page 1 of 1</span>
+            <button id="next-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <!-- Our frontend JavaScript -->
+    <script src="{% static 'js/monitor.js' %}"></script>
+</body>
+</html> {% endcomment %}
+
+
+
+
+
+
+
+
+
+
+{% comment %} <!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced URL Monitor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .status-up {
+            background-color: #10B981; /* Green-500 */
+        }
+        .status-down {
+            background-color: #EF4444; /* Red-500 */
+        }
+        .status-unknown {
+            background-color: #6B7280; /* Gray-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+    <div class="container mx-auto p-8 bg-gray-800 shadow-2xl rounded-2xl border border-gray-700">
+        <h1 class="text-4xl font-extrabold text-white text-center mb-8 tracking-tight">
+            Advanced URL Monitor
+        </h1>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-8">
+            <!-- Sitemap Crawler Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Sitemap Discovery</h2>
+                <form id="sitemap-form" class="flex flex-col space-y-4">
+                    <input type="url" id="sitemap-url-input" placeholder="e.g., https://example.com/sitemap.xml" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Crawl Sitemap & Add URLs
+                    </button>
+                </form>
+                <p id="sitemap-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+
+            <!-- Polling Interval Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Polling Interval</h2>
+                <form id="interval-form" class="flex flex-col space-y-4">
+                    <input type="number" id="interval-input" value="{{ poll_interval }}" min="5" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Set Interval (seconds)
+                    </button>
+                </form>
+                <p id="interval-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+        </div>
+
+        <div id="status-container" class="overflow-x-auto shadow-lg rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider w-1/4">
+                            Alias
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider w-1/4">
+                            URL
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Status Code
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Response Time
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Last Checked
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="status-table-body" class="bg-gray-800 divide-y divide-gray-700">
+                    <!-- Status rows will be injected here by JavaScript -->
+                    <tr class="h-20"><td colspan="5" class="text-center text-gray-400 p-4">Loading status data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div id="pagination-controls" class="mt-4 flex justify-between items-center text-sm text-white">
+            <button id="prev-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+            </button>
+            <span id="page-info">Page 1 of 1</span>
+            <button id="next-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <!-- Our frontend JavaScript -->
+    <script src="{% static 'js/monitor.js' %}"></script>
+</body>
+</html> {% endcomment %}
+
+
+
+
+
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced URL Monitor Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .status-up {
+            background-color: #10B981; /* Green-500 */
+        }
+        .status-down {
+            background-color: #EF4444; /* Red-500 */
+        }
+        .status-unknown {
+            background-color: #6B7280; /* Gray-500 */
+        }
+        /* Custom tooltip styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 180px;
+            background-color: #333;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 8px 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%; /* Position above the score */
+            left: 50%;
+            margin-left: -90px; /* Center the tooltip */
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .tooltip-metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+        .tooltip-metric-label {
+            font-weight: 600;
+            color: #a0aec0; /* gray-400 */
+        }
+        .tooltip-metric-value {
+            color: #e2e8f0; /* gray-200 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+    <div class="container mx-auto p-8 bg-gray-800 shadow-2xl rounded-2xl border border-gray-700">
+        <h1 class="text-4xl font-extrabold text-white text-center mb-8 tracking-tight">
+            Advanced URL Monitor
+        </h1>
+
+        <div class="flex flex-col md:flex-row gap-6 mb-8">
+            <!-- Sitemap Crawler Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Sitemap Discovery</h2>
+                <form id="sitemap-form" class="flex flex-col space-y-4">
+                    <input type="text" id="sitemap-domain-input" placeholder="e.g., engineering.careers360.com" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <input type="url" id="sitemap-url-input" placeholder="e.g., https://example.com/sitemap.xml" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Crawl Sitemap & Add URLs
+                    </button>
+                </form>
+                <p id="sitemap-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+
+            <!-- Polling Interval Form -->
+            <div class="flex-1 bg-gray-700 p-6 rounded-xl shadow-inner">
+                <h2 class="text-xl font-bold text-white mb-4">Polling Interval</h2>
+                <form id="interval-form" class="flex flex-col space-y-4">
+                    <input type="number" id="interval-input" value="{{ poll_interval }}" min="5" class="bg-gray-800 text-white rounded-lg p-3 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors duration-200">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+                        Set Interval (seconds)
+                    </button>
+                </form>
+                <p id="interval-message" class="mt-4 text-sm text-gray-300"></p>
+            </div>
+        </div>
+
+        <!-- Domain Filter and Status Table -->
+        <div class="my-6">
+            <h2 class="text-xl font-bold text-white mb-4">Monitor Status</h2>
+            <div class="mb-4">
+                <label for="domain-filter" class="text-gray-300 mr-2">Filter by Domain:</label>
+                <select id="domain-filter" class="bg-gray-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">All Domains</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="status-container" class="overflow-x-auto shadow-lg rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider w-1/4">
+                            Alias
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider w-1/4">
+                            URL
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Status Code
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Page Score
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Response Time
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                            Last Checked
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="status-table-body" class="bg-gray-800 divide-y divide-gray-700">
+                    <!-- Status rows will be injected here by JavaScript -->
+                    <tr class="h-20"><td colspan="7" class="text-center text-gray-400 p-4">Loading status data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div id="pagination-controls" class="mt-4 flex justify-between items-center text-sm text-white">
+            <button id="prev-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+            </button>
+            <span id="page-info">Page 1 of 1</span>
+            <button id="next-page-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <!-- Our frontend JavaScript -->
+    <script src="{% static 'js/monitor.js' %}"></script>
+</body>
+</html>
+
